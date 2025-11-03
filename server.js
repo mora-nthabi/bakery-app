@@ -3,23 +3,20 @@ const cors = require("cors");
 const mysql = require("mysql2");
 const bcrypt = require("bcryptjs");
 
+require('dotenv').config(); // ADD THIS LINE
+
 const app = express();
 app.use(cors());
 app.use(express.json());
 
 // Database connection using environment variables
 const db = mysql.createConnection({
-  host: process.env.DB_HOST || "sql306.infinityfree.com",
-  user: process.env.DB_USER || "if0_40320963",
-  password: process.env.DB_PASS || "57990805k",
-  database: process.env.DB_NAME || "if0_40320963_bakerydb",
+  host: process.env.DB_HOST || "localhost",
+  user: process.env.DB_USER || "root",
+  password: process.env.DB_PASSWORD || "", // Changed from DB_PASS to DB_PASSWORD
+  database: process.env.DB_NAME || "railway",
+  port: process.env.DB_PORT || 3306
 });
-
-db.connect((err) => {
-  if (err) console.error("❌ Database connection failed:", err);
-  else console.log("✅ Connected to InfinityFree database");
-});
-
 // ----------------------
 // AUTH ROUTES
 // ----------------------
