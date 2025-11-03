@@ -18,6 +18,43 @@ const db = mysql.createConnection({
   port: process.env.DB_PORT || 3306
 });
 // ----------------------
+
+
+
+// Create tables if they don't exist
+db.query(`
+  CREATE TABLE IF NOT EXISTS staff (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(255) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  )
+`);
+
+db.query(`
+  CREATE TABLE IF NOT EXISTS orders (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    orderNumber VARCHAR(255) UNIQUE NOT NULL,
+    customerName VARCHAR(255) NOT NULL,
+    product VARCHAR(255) NOT NULL,
+    quantity INT NOT NULL,
+    orderDate DATE NOT NULL,
+    status VARCHAR(50) DEFAULT 'Pending',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+  )
+`, (err) => {
+  if (err) {
+    console.error("Table creation error:", err);
+  } else {
+    console.log("✅ Orders table ready");
+  }
+});
+
+
+
+
+
+
 // AUTH ROUTES
 // ----------------------
 app.post("/api/register", async (req, res) => {
