@@ -7,17 +7,17 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Database connection
+// Database connection using environment variables
 const db = mysql.createConnection({
-  host: "localhost",
-  user: "root",
-  password: "",
-  database: "bakerydb",
+  host: process.env.DB_HOST || "sql306.infinityfree.com",
+  user: process.env.DB_USER || "if0_40320963",
+  password: process.env.DB_PASS || "57990805k",
+  database: process.env.DB_NAME || "if0_40320963_bakerydb",
 });
 
 db.connect((err) => {
   if (err) console.error("❌ Database connection failed:", err);
-  else console.log("✅ Connected to MySQL database");
+  else console.log("✅ Connected to InfinityFree database");
 });
 
 // ----------------------
@@ -56,8 +56,6 @@ app.post("/api/login", (req, res) => {
 // ----------------------
 // ORDER ROUTES
 // ----------------------
-
-// Get all orders
 app.get("/api/orders", (req, res) => {
   db.query("SELECT * FROM orders ORDER BY id DESC", (err, results) => {
     if (err) return res.status(500).json({ error: "Database error" });
@@ -65,13 +63,11 @@ app.get("/api/orders", (req, res) => {
   });
 });
 
-// Add new order
 app.post("/api/orders", (req, res) => {
   const { customerName, product, quantity, orderDate, status } = req.body;
   if (!customerName || !product || !quantity || !orderDate || !status)
     return res.status(400).json({ error: "All fields are required" });
 
-  // Generate order number
   db.query("SELECT COUNT(*) AS count FROM orders", (err, result) => {
     if (err) return res.status(500).json({ error: "Database error" });
     const count = result[0].count + 1;
@@ -80,7 +76,7 @@ app.post("/api/orders", (req, res) => {
     db.query(
       "INSERT INTO orders (orderNumber, customerName, product, quantity, orderDate, status) VALUES (?, ?, ?, ?, ?, ?)",
       [orderNumber, customerName, product, quantity, orderDate, status],
-      (err, result) => {
+      (err) => {
         if (err) return res.status(500).json({ error: "Insert failed" });
         res.json({ message: "Order added successfully", orderNumber });
       }
@@ -88,7 +84,6 @@ app.post("/api/orders", (req, res) => {
   });
 });
 
-// Update order (full edit)
 app.put("/api/orders/:id", (req, res) => {
   const { id } = req.params;
   const { customerName, product, quantity, orderDate, status } = req.body;
@@ -102,7 +97,6 @@ app.put("/api/orders/:id", (req, res) => {
   );
 });
 
-// Toggle status only
 app.patch("/api/orders/:id/status", (req, res) => {
   const { id } = req.params;
   const { status } = req.body;
@@ -112,7 +106,6 @@ app.patch("/api/orders/:id/status", (req, res) => {
   });
 });
 
-// Delete order
 app.delete("/api/orders/:id", (req, res) => {
   const { id } = req.params;
   db.query("DELETE FROM orders WHERE id=?", [id], (err) => {
@@ -121,5 +114,5 @@ app.delete("/api/orders/:id", (req, res) => {
   });
 });
 
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
